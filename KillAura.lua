@@ -133,6 +133,37 @@ end
 updateRefs()
 player.CharacterAdded:Connect(updateRefs)
 
+-- Safe find AttackRemote
+local function findAttackRemote()
+    local Packages = ReplicatedStorage:FindFirstChild("Packages")
+    if not Packages then return nil end
+
+    local Index = Packages:FindFirstChild("_Index")
+    if not Index then return nil end
+
+    for _, child in ipairs(Index:GetChildren()) do
+        if child.Name:find("sleitnick_knit@") then
+            local knit = child:FindFirstChild("knit")
+            if not knit then continue end
+
+            local Services = knit:FindFirstChild("Services")
+            if not Services then continue end
+
+            local WeaponsManager = Services:FindFirstChild("WeaponsManager")
+            if not WeaponsManager then continue end
+
+            local RE = WeaponsManager:FindFirstChild("RE")
+            if not RE then continue end
+
+            local AttackRemote = RE:FindFirstChild("AttackRemote")
+            if AttackRemote then
+                return AttackRemote
+            end
+        end
+    end
+    return nil
+end
+
 -- Attack logic
 local function attackLoop()
     if not settings.enabled or not char or not root or not humanoid or humanoid.Health <= 0 then
@@ -145,7 +176,7 @@ local function attackLoop()
     end
     if not crowbar then return end
 
-    if tick() - lastAttack < settings.cooldown then return end
+    if os.clock() - lastAttack < settings.cooldown then return end
 
     -- Find nearest zombie
     local nearest, minDist = nil, settings.range + 1
@@ -165,10 +196,10 @@ local function attackLoop()
     end
 
     if nearest then
-        local AttackRemote = ReplicatedStorage:FindFirstChild("Packages")?.:FindFirstChild("_Index")?.:FindFirstChild("sleitnick_knit@1.6.0")?.knit.Services.WeaponsManager.RE.AttackRemote
+        local AttackRemote = findAttackRemote()
         if AttackRemote then
             AttackRemote:FireServer(crowbar, 0.4083333, nil, 2)
-            lastAttack = tick()
+            lastAttack = os.clock()
         end
     end
 end
@@ -207,15 +238,15 @@ autoEquipBtn.MouseButton1Click:Connect(function()
     setAutoEquip(not settings.autoEquip)
 end)
 
-rangeSlider.Changed:Connect(function(val)
-    if val == "Value" then
+rangeSlider.Changed:Connect(function(prop)
+    if prop == "Value" then
         settings.range = rangeSlider.Value
         rangeLabel.Text = "Range: " .. math.floor(rangeSlider.Value)
     end
 end)
 
-cdSlider.Changed:Connect(function(val)
-    if val == "Value" then
+cdSlider.Changed:Connect(function(prop)
+    if prop == "Value" then
         settings.cooldown = cdSlider.Value
         cdLabel.Text = "Delay: " .. string.format("%.2fs", cdSlider.Value)
     end
@@ -227,4 +258,4 @@ end)
 
 -- Start disabled
 setEnabled(false)
-print("✅ Simple Kill Aura GUI loaded! (Zombie RNG)") 
+print("✅ Simple Kill Aura GUI loaded! (Zombie RNG)")
