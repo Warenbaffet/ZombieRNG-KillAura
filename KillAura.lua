@@ -227,4 +227,4 @@ end)
 
 -- Start disabled
 setEnabled(false)
-print("✅ Simple Kill Aura GUI loaded! (Zombie RNG)") есть что исправить в этом скрипте? 
+print("✅ Simple Kill Aura GUI loaded! (Zombie RNG)") 
